@@ -349,16 +349,17 @@ $('cmph').addEventListener('pointermove',e=>{if(!dragH)return;const r=phone.getB
 let boothRun=false,boothCancel=false;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+/* every shot keeps its full shape: vertical shots go in a 2x2 grid, wide ones in a single strip */
 function makeStrip(shots){
-  const W=900,P=45,G=30,pw=W-2*P,ph=Math.round(pw*3/4),F=170,H=P+4*ph+3*G+F;
+  const W=900,P=45,G=30,cols=shots[0].height>shots[0].width?2:1,rows=4/cols,
+    pw=(W-2*P-(cols-1)*G)/cols,ph=Math.round(pw*shots[0].height/shots[0].width),F=170,H=P+rows*ph+(rows-1)*G+F;
   const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   x.fillStyle='#ffd200';x.fillRect(0,0,W,H);
   shots.forEach((m,i)=>{
-    const y=P+i*(ph+G);
-    let sw=m.width,sh=Math.round(sw*3/4);if(sh>m.height){sh=m.height;sw=Math.round(sh*4/3)}
-    x.save();rr(x,P,y,pw,ph,22);x.clip();x.drawImage(m,(m.width-sw)/2,(m.height-sh)/2,sw,sh,P,y,pw,ph);x.restore();
+    const l=P+(i%cols)*(pw+G),y=P+Math.floor(i/cols)*(ph+G),k=Math.min(pw/m.width,ph/m.height),dw=m.width*k,dh=m.height*k;
+    x.save();rr(x,l,y,pw,ph,22);x.clip();x.fillStyle='#000';x.fillRect(l,y,pw,ph);x.drawImage(m,l+(pw-dw)/2,y+(ph-dh)/2,dw,dh);x.restore();
   });
-  const fy=P+4*ph+3*G;
+  const fy=P+rows*ph+(rows-1)*G;
   x.fillStyle='#0a0a0c';x.textAlign='center';
   x.font='800 78px -apple-system,Helvetica,Arial,sans-serif';x.fillText('See',W/2,fy+95);
   x.globalAlpha=.6;x.font='600 26px -apple-system,Helvetica,Arial,sans-serif';
