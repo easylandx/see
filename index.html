@@ -66,6 +66,8 @@ button{font-weight:600;font-size:17px;font-family:inherit;border:0;border-radius
 #cmph::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:#ffd200;box-shadow:0 0 8px #0008}
 #cmph i{position:absolute;left:50%;top:40%;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;background:#ffd200;box-shadow:0 3px 10px #0007;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:18px;color:#000}
 .tag{position:absolute;top:calc(env(safe-area-inset-top,0px) + 84px);padding:4px 11px;border-radius:12px;background:#0008;color:#fff;font-size:13px;font-weight:600}
+#bh{left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 116px);white-space:nowrap;pointer-events:none;z-index:2;font-size:16px}
+.booth #bh{opacity:0}
 #cb{left:14px}#ca{right:14px}
 #cdn{position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;flex-direction:column;line-height:1;font-size:170px;font-weight:700;color:#fff;text-shadow:0 4px 30px #000a;pointer-events:none}
 #cdn small{font-size:24px;font-weight:600;margin-top:14px}
@@ -89,6 +91,7 @@ button{font-weight:600;font-size:17px;font-family:inherit;border:0;border-radius
 <canvas id="twin" hidden></canvas>
 <div id="seam" hidden></div>
 <span class="tag" id="th" data-i="twinHint" hidden></span>
+<span class="tag" id="bh" hidden></span>
 <div id="light"></div>
 <div id="cmp" hidden><div id="cmpimg"></div><span class="tag" id="cb" data-i="before"></span><span class="tag" id="ca" data-i="after"></span><div id="cmph"><i>↔</i></div></div>
 <div id="bar">
@@ -98,7 +101,7 @@ button{font-weight:600;font-size:17px;font-family:inherit;border:0;border-radius
 <button id="rs" data-i="reset"></button>
 </div>
 <input id="zoom" type="range" min="1" max="4" step="0.01" value="1" data-a="zoomA">
-<div id="btns"><button id="lt" aria-pressed="false" data-i="light"></button><button id="tone" hidden></button><button id="fr" aria-pressed="false"></button><button id="flip" aria-pressed="false" data-i="flip"></button><button id="adj" aria-pressed="false" data-i="adjust"></button><button id="tm" aria-pressed="false"></button><button id="cp" aria-pressed="false" data-i="compare"></button><button id="tw" aria-pressed="false"></button><button id="bth" data-i="booth"></button><button id="bw" aria-pressed="false" data-i="bw"></button><button id="chg" hidden data-i="changePhoto"></button><button id="cam" hidden data-i="camera"></button></div></div>
+<div id="btns"><button id="lt" aria-pressed="false" data-i="light"></button><button id="tone" hidden></button><button id="fr" aria-pressed="false"></button><button id="flip" aria-pressed="false" data-i="flip"></button><button id="adj" aria-pressed="false" data-i="adjust"></button><button id="tm" aria-pressed="false"></button><button id="cp" aria-pressed="false" data-i="compare"></button><button id="bk" aria-pressed="false"></button><button id="tw" aria-pressed="false"></button><button id="bth" data-i="booth"></button><button id="bw" aria-pressed="false" data-i="bw"></button><button id="chg" hidden data-i="changePhoto"></button><button id="cam" hidden data-i="camera"></button></div></div>
 <div id="msg"><p id="why"></p><button id="go" data-i="turnOn"></button><button id="pick" data-i="usePhoto"></button></div>
 <button id="lang" aria-label="Language"></button>
 <button id="snap" data-a="snapA"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
@@ -116,14 +119,14 @@ const URL_='https://easylandx.github.io/see/';
 
 /* ---------- language: English / Spanish ---------- */
 const T={
- en:{light:'Light',bw:'B&W',twin0:'Twin face',twin1:'Twin: left',twin2:'Twin: right',twinHint:'Drag to centre your face',flip:'Flip',adjust:'Adjust',freeze:'Freeze',unfreeze:'Unfreeze',tone0:'White',tone1:'Warm',tone2:'Cool',
+ en:{light:'Light',back0:'Back view',backN:'Back: {n} s',backWait:'Turn around… {n}',backLive:'{n} s behind · tap Freeze to keep it',bw:'B&W',twin0:'Twin face',twin1:'Twin: left',twin2:'Twin: right',twinHint:'Drag to centre your face',flip:'Flip',adjust:'Adjust',freeze:'Freeze',unfreeze:'Unfreeze',tone0:'White',tone1:'Warm',tone2:'Cool',
   bright:'Brightness',contrast:'Contrast',reset:'Reset',timer:'Timer',booth:'Booth',tapCancel:'tap to cancel',compare:'Compare',before:'Before',after:'After',share:'Share',close:'Close',turnOn:'Turn on camera',usePhoto:'Use a photo',changePhoto:'Photo',camera:'Camera',nocam:'No camera found on this device. You can use a photo instead.',
   need:'See needs your front camera. Tap the button and choose Allow. If nothing happens, allow the camera for this site in Settings.',
   installT:'Install See',gotIt:'Got it',zoomA:'Zoom',snapA:'Take a photo',waA:'Share on WhatsApp',addA:'Install See',
   wa:'Try See, the mirror on your phone: ',
   iosSteps:['Tap the <b>Share</b> button (square with an arrow). You may find it under <b>…</b>','Scroll down and tap <b>Add to Home Screen</b>','Tap <b>Add</b>'],
   steps:['Open your browser’s menu','Choose <b>Install app</b> or <b>Add to Home screen</b>','Confirm']},
- es:{light:'Luz',bw:'B/N',twin0:'Gemelos',twin1:'Gemelos: izq.',twin2:'Gemelos: dcha.',twinHint:'Arrastra para centrar tu cara',flip:'Voltear',adjust:'Ajustar',freeze:'Congelar',unfreeze:'Descongelar',tone0:'Blanca',tone1:'Cálida',tone2:'Fría',
+ es:{light:'Luz',back0:'Ver detrás',backN:'Detrás: {n} s',backWait:'Date la vuelta… {n}',backLive:'{n} s de retraso · Congela para verlo',bw:'B/N',twin0:'Gemelos',twin1:'Gemelos: izq.',twin2:'Gemelos: dcha.',twinHint:'Arrastra para centrar tu cara',flip:'Voltear',adjust:'Ajustar',freeze:'Congelar',unfreeze:'Descongelar',tone0:'Blanca',tone1:'Cálida',tone2:'Fría',
   bright:'Brillo',contrast:'Contraste',reset:'Restablecer',timer:'Timer',booth:'Cabina',tapCancel:'toca para cancelar',compare:'Comparar',before:'Antes',after:'Después',share:'Compartir',close:'Cerrar',turnOn:'Activar cámara',usePhoto:'Usar una foto',changePhoto:'Foto',camera:'Cámara',nocam:'No se ha encontrado ninguna cámara en este dispositivo. Puedes usar una foto.',
   need:'See necesita tu cámara frontal. Toca el botón y elige Permitir. Si no pasa nada, permite la cámara para este sitio en Ajustes.',
   installT:'Instalar See',gotIt:'Entendido',zoomA:'Zoom',snapA:'Hacer una foto',waA:'Compartir por WhatsApp',addA:'Instalar See',
@@ -147,6 +150,7 @@ function render(){
   $('tm').textContent=TM[ti]?TM[ti]+'s':L('timer');
   $('fr').textContent=L(isFrozen?'unfreeze':'freeze');
   $('tw').textContent=L('twin'+twin);
+  $('bk').textContent=BK[back]?L('backN').replace('{n}',BK[back]):L('back0');
   if(whyKey)why.textContent=L(whyKey);
   $('steps').innerHTML=(ios?L('iosSteps'):L('steps')).map(t=>'<li>'+t+'</li>').join('');
   /* no wa.me: it stops on a "Continue to chat" page first */
@@ -181,6 +185,7 @@ $('ok').onclick=()=>how.style.display='none';
 
 /* ---------- view: zoom, pan, flip ---------- */
 let z=1,px=0,py=0,mirror=true,twin=0,tx=0; /* twin: 0 off, 1 left half, 2 right half */
+const BK=[0,3,5];let back=0,lagF=null; /* back view: seconds of delay, and the delayed frame on show */
 try{mirror=localStorage.getItem('see-flip')!=='1'}catch(e){}
 function applyView(){
   const mx=phone.clientWidth*(z-1)/2,my=phone.clientHeight*(z-1)/2;
@@ -250,7 +255,8 @@ v.addEventListener('playing',()=>frozen(false));
 /* ---------- twin face: one half of the picture, reflected onto the other ---------- */
 /* draws the picture as it looks on screen; in twin mode a little extra zoom leaves room to slide the face under the middle line */
 function drawView(x,cw,ch){
-  const el=photoMode?pic:v,sw=photoMode?pic.naturalWidth:v.videoWidth,sh=photoMode?pic.naturalHeight:v.videoHeight;
+  const el=photoMode?pic:(back&&lagF)||v,
+    sw=el===pic?pic.naturalWidth:el===v?v.videoWidth:el.width,sh=el===pic?pic.naturalHeight:el===v?v.videoHeight:el.height;
   if(!sw)return;
   const k=Math.max(cw/sw,ch/sh),dw=sw*k,dh=sh*k,zz=twin?Math.max(z,1.25):z;
   let ox=px;
@@ -269,14 +275,49 @@ function twinLoop(){
   const c=$('twin'),r=Math.min(2,devicePixelRatio||1),cw=phone.clientWidth,ch=phone.clientHeight,w=Math.round(cw*r),h=Math.round(ch*r);
   if(c.width!==w||c.height!==h){c.width=w;c.height=h}
   const x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);x.fillStyle='#000';x.fillRect(0,0,cw,ch);
+  if(back)record();
   drawView(x,cw,ch);
   twRaf=requestAnimationFrame(twinLoop);
 }
+/* the canvas runs while Twin face or Back view is on */
+function liveView(){
+  cancelAnimationFrame(twRaf);
+  const on=!!(twin||back);$('twin').hidden=!on;
+  if(on)twinLoop();else applyView();
+}
+
+/* ---------- back view: the picture runs a few seconds behind, so you can turn round and then see your back ---------- */
+let lag=[],pool=[],lagLast=0,lagStart=0;
+function resetLag(){pool.push(...lag.map(f=>f.c));lag=[];lagF=null;lagStart=0;lagLast=0}
+function hint(t){if($('bh').textContent!==t)$('bh').textContent=t}
+function record(){
+  const now=performance.now(),ms=BK[back]*1000;
+  if(v.paused||!v.videoWidth){lagStart=0;return} /* frozen: keep the frame on show */
+  if(!lagStart){pool.push(...lag.map(f=>f.c));lag=[];lagStart=now} /* begin again after Freeze */
+  if(now-lagLast>=66){ /* about 15 frames a second, kept small to save memory */
+    lagLast=now;
+    const k=Math.min(1,960/Math.max(v.videoWidth,v.videoHeight)),w=Math.round(v.videoWidth*k),h=Math.round(v.videoHeight*k),c=pool.pop()||document.createElement('canvas');
+    if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+    c.getContext('2d').drawImage(v,0,0,w,h);lag.push({t:now,c:c});
+  }
+  while(lag.length>1&&lag[1].t<=now-ms){const old=lag.shift().c;if(old!==lagF)pool.push(old)}
+  if(lag.length&&lag[0].t<=now-ms){
+    if(lagF&&lagF!==lag[0].c&&!lag.some(f=>f.c===lagF)&&!pool.includes(lagF))pool.push(lagF);
+    lagF=lag[0].c;hint(L('backLive').replace('{n}',BK[back]));
+  }else if(now-lagStart<ms){lagF=null;hint(L('backWait').replace('{n}',Math.ceil((ms-(now-lagStart))/1000)))}
+}
+function setBack(n){
+  back=n;resetLag();if(!back)pool=[];
+  $('bh').hidden=!back;hint('');$('bk').setAttribute('aria-pressed',back>0);
+  render();liveView();
+}
+$('bk').onclick=()=>{if(!stream)return;if(v.paused){v.play();frozen(false)}setBack((back+1)%3)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)resetLag()});
 $('tw').onclick=()=>{
   const was=twin;twin=(twin+1)%3;
-  if(!was){tx=px;twinLoop()}
-  if(!twin){cancelAnimationFrame(twRaf);applyView()}
-  $('twin').hidden=$('seam').hidden=$('th').hidden=!twin;
+  if(!was)tx=px;
+  liveView();
+  $('seam').hidden=$('th').hidden=!twin;
   $('tw').setAttribute('aria-pressed',twin>0);$('tw').textContent=L('twin'+twin);
 };
 
@@ -405,14 +446,14 @@ phone.addEventListener('pointerdown',()=>{if(boothRun)boothCancel=true});
 
 /* ---------- use a photo instead of the camera (no camera, desktop, or just a photo to check) ---------- */
 let picURL=null,camMirror=true;
-function modeUI(){['fr','bth','tm'].forEach(i=>$(i).hidden=photoMode);$('chg').hidden=$('cam').hidden=!photoMode}
+function modeUI(){['fr','bth','tm','bk'].forEach(i=>$(i).hidden=photoMode);$('chg').hidden=$('cam').hidden=!photoMode}
 function loadPhoto(f){
   if(!f||!/^image\//.test(f.type))return;
   const u=URL.createObjectURL(f),im=new Image();
   im.onload=()=>{
     if(picURL)URL.revokeObjectURL(picURL);picURL=u;pic.src=u;
     if(!photoMode){camMirror=mirror;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}v.srcObject=null}
-    photoMode=true;if(before)$('cp').onclick();
+    photoMode=true;if(back)setBack(0);if(before)$('cp').onclick();
     mirror=false;$('flip').setAttribute('aria-pressed',true); /* a photo opens as it is, not mirrored */
     v.hidden=true;pic.hidden=false;msg.style.display='none';whyKey=null;tx=0;setZoom(1);modeUI();
   };
