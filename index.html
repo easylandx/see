@@ -19,12 +19,34 @@ video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
 button{font:600 17px inherit;border:0;border-radius:30px;padding:14px 30px;background:#fff;color:#000}
 @media (min-width:600px) and (min-height:600px){#phone{width:393px;height:min(852px,calc(100% - 48px));border-radius:52px;border:10px solid #111;box-shadow:0 30px 80px #000a}}
 #wa{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 32px);z-index:2;display:flex;align-items:center;gap:10px;white-space:nowrap;padding:15px 26px;border-radius:40px;background:#25d366;color:#05331a;font-weight:600;font-size:17px;text-decoration:none;box-shadow:0 6px 20px #0006}
+#wa{width:60px;height:60px;padding:0;justify-content:center;border-radius:50%}
 #wa:active{filter:brightness(.85)}
+#add{position:absolute;top:calc(env(safe-area-inset-top,0px) + 24px);right:22px;z-index:3;width:46px;height:46px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#fff;box-shadow:0 4px 14px #0006;cursor:pointer}
+#how{position:absolute;left:18px;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);z-index:4;display:none;padding:24px;border-radius:24px;background:#fff;color:#000;font-size:16px;line-height:1.5}
+#how h2{font-size:19px;margin-bottom:10px}
+#how ol{padding-left:22px;margin-bottom:18px}
+#how button{width:100%;background:#000;color:#fff;cursor:pointer}
+#light{position:absolute;inset:0;z-index:1;pointer-events:none;border:0 solid #fff;border-radius:inherit;transition:border-width .25s}
+#light.on{border-width:calc(env(safe-area-inset-top,0px) + 80px) 36px calc(env(safe-area-inset-bottom,0px) + 80px)}
+#bar{position:absolute;left:22px;right:22px;bottom:calc(env(safe-area-inset-bottom,0px) + 100px);z-index:2;display:flex;flex-direction:column;gap:14px;align-items:center}
+#zoom{width:100%;max-width:280px;height:32px;accent-color:#fff;filter:drop-shadow(0 1px 3px #000a)}
+#btns{display:flex;gap:10px}
+#btns button{padding:11px 18px;font-size:15px;box-shadow:0 4px 14px #0006;cursor:pointer}
+#btns button[aria-pressed="true"]{background:#000;color:#fff}
+#bar,#wa,#add{transition:opacity .4s,visibility .4s}
+.clean #bar,.clean #wa,.clean #add{opacity:0;visibility:hidden}
+#phone{touch-action:none}
+[hidden]{display:none!important}
 </style></head><body>
 <div id="phone">
 <video id="v" autoplay muted playsinline></video>
+<div id="light"></div>
+<div id="bar"><input id="zoom" type="range" min="1" max="4" step="0.01" value="1" aria-label="Zoom">
+<div id="btns"><button id="lt" aria-pressed="false">Light</button><button id="tone" hidden>White</button><button id="fr" aria-pressed="false">Freeze</button></div></div>
 <div id="msg"><p id="why"></p><button id="go">Turn on camera</button></div>
-<a id="wa" target="_blank" rel="noopener"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg>Share on WhatsApp</a>
+<a id="wa" aria-label="Share on WhatsApp" target="_blank" rel="noopener"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg></a>
+<button id="add" aria-label="Install See"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></button>
+<div id="how" role="dialog" aria-label="Install See"><h2>Install See</h2><ol id="steps"></ol><button id="ok">Got it</button></div>
 </div>
 <script>
 const v=document.getElementById('v'),msg=document.getElementById('msg'),why=document.getElementById('why');
@@ -48,6 +70,40 @@ const installed=navigator.standalone||matchMedia('(display-mode: standalone)').m
 const wa=document.getElementById('wa');
 wa.href=(installed?'whatsapp://send?text=':'https://wa.me/?text=')+text;
 if(installed)wa.removeAttribute('target');
+/* install: Android and desktop Chrome can prompt; iPhone only allows it by hand */
+const add=document.getElementById('add'),how=document.getElementById('how');
+let prompt_=null;
+add.hidden=installed;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt_=e});
+addEventListener('appinstalled',()=>{add.hidden=true;how.style.display='none'});
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+document.getElementById('steps').innerHTML=(ios?
+ ['Tap the <b>Share</b> button (square with an arrow). You may find it under <b>…</b>','Scroll down and tap <b>Add to Home Screen</b>','Tap <b>Add</b>']:
+ ['Open your browser’s menu','Choose <b>Install app</b> or <b>Add to Home screen</b>','Confirm']).map(t=>'<li>'+t+'</li>').join('');
+add.onclick=async()=>{if(prompt_){prompt_.prompt();prompt_=null}else how.style.display='block'};
+document.getElementById('ok').onclick=()=>how.style.display='none';
+/* zoom: slider or pinch */
+const $=id=>document.getElementById(id),phone=$('phone'),zoom=$('zoom');
+function setZoom(z){z=Math.min(4,Math.max(1,z));zoom.value=z;v.style.transform='scale('+-z+','+z+')'}
+zoom.oninput=()=>setZoom(+zoom.value);
+const pts=new Map();let d0=0,z0=1;
+const dist=()=>{const [a,b]=[...pts.values()];return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)};
+phone.addEventListener('pointerdown',e=>{if(e.target!==v)return;pts.set(e.pointerId,e);if(pts.size===2){d0=dist();z0=+zoom.value}});
+addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,e);if(pts.size===2&&d0)setZoom(z0*dist()/d0)});
+['pointerup','pointercancel'].forEach(t=>addEventListener(t,e=>pts.delete(e.pointerId)));
+/* ring light: white, warm, cool */
+const TONES=[['White','#ffffff'],['Warm','#ffe2b8'],['Cool','#dcecff']];let tn=0;
+$('lt').onclick=()=>{const on=$('light').classList.toggle('on');$('lt').setAttribute('aria-pressed',on);$('tone').hidden=!on};
+$('tone').onclick=()=>{tn=(tn+1)%3;$('tone').textContent=TONES[tn][0];$('light').style.borderColor=TONES[tn][1]};
+/* freeze */
+function frozen(on){$('fr').setAttribute('aria-pressed',on);$('fr').textContent=on?'Unfreeze':'Freeze'}
+$('fr').onclick=()=>{if(!stream)return;if(v.paused){v.play();frozen(false)}else{v.pause();frozen(true)}};
+v.addEventListener('playing',()=>frozen(false));
+/* clean view: controls fade after 4 s, any tap brings them back */
+let timer;
+function wake(){phone.classList.remove('clean');clearTimeout(timer);timer=setTimeout(()=>{if(msg.style.display!=='flex'&&how.style.display!=='block')phone.classList.add('clean');else wake()},4000)}
+['pointerdown','pointerup','input','keydown'].forEach(t=>addEventListener(t,wake));
+wake();
 start();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
