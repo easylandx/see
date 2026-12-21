@@ -30,6 +30,7 @@ html,body{height:100%;overflow:hidden;background:#000;font-family:-apple-system,
 body{display:flex;align-items:center;justify-content:center}
 #phone{position:relative;width:100%;height:100%;overflow:hidden;background:#000;touch-action:none;-webkit-user-select:none;user-select:none}
 video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+#pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none;user-select:none}
 #msg{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:40px 32px;text-align:center;color:#fff;font-size:17px;line-height:1.4;z-index:6;background:#000}
 button{font-weight:600;font-size:17px;font-family:inherit;border:0;border-radius:30px;padding:14px 30px;background:#ffd200;color:#0a0a0c}
 @media (min-width:600px) and (min-height:600px){#phone{width:393px;height:min(852px,calc(100% - 48px));border-radius:52px;border:10px solid #111;box-shadow:0 30px 80px #000a}}
@@ -78,6 +79,8 @@ button{font-weight:600;font-size:17px;font-family:inherit;border:0;border-radius
 </style></head><body>
 <div id="phone">
 <video id="v" autoplay muted playsinline></video>
+<img id="pic" alt="" hidden draggable="false">
+<input id="file" type="file" accept="image/*" hidden>
 <div id="light"></div>
 <div id="cmp" hidden><div id="cmpimg"></div><span class="tag" id="cb" data-i="before"></span><span class="tag" id="ca" data-i="after"></span><div id="cmph"><i>↔</i></div></div>
 <div id="bar">
@@ -87,8 +90,8 @@ button{font-weight:600;font-size:17px;font-family:inherit;border:0;border-radius
 <button id="rs" data-i="reset"></button>
 </div>
 <input id="zoom" type="range" min="1" max="4" step="0.01" value="1" data-a="zoomA">
-<div id="btns"><button id="lt" aria-pressed="false" data-i="light"></button><button id="tone" hidden></button><button id="fr" aria-pressed="false"></button><button id="flip" aria-pressed="false" data-i="flip"></button><button id="adj" aria-pressed="false" data-i="adjust"></button><button id="tm" aria-pressed="false"></button><button id="cp" aria-pressed="false" data-i="compare"></button><button id="bth" data-i="booth"></button></div></div>
-<div id="msg"><p id="why"></p><button id="go" data-i="turnOn"></button></div>
+<div id="btns"><button id="lt" aria-pressed="false" data-i="light"></button><button id="tone" hidden></button><button id="fr" aria-pressed="false"></button><button id="flip" aria-pressed="false" data-i="flip"></button><button id="adj" aria-pressed="false" data-i="adjust"></button><button id="tm" aria-pressed="false"></button><button id="cp" aria-pressed="false" data-i="compare"></button><button id="bth" data-i="booth"></button><button id="chg" hidden data-i="changePhoto"></button><button id="cam" hidden data-i="camera"></button></div></div>
+<div id="msg"><p id="why"></p><button id="go" data-i="turnOn"></button><button id="pick" data-i="usePhoto"></button></div>
 <button id="lang" aria-label="Language"></button>
 <button id="snap" data-a="snapA"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
 <a id="wa" data-a="waA" target="_blank" rel="noopener"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg></a>
@@ -100,20 +103,20 @@ button{font-weight:600;font-size:17px;font-family:inherit;border:0;border-radius
 </div>
 <script>
 const $=id=>document.getElementById(id);
-const v=$('v'),msg=$('msg'),why=$('why'),phone=$('phone'),zoom=$('zoom'),how=$('how'),wa=$('wa'),add=$('add');
+const pic=$('pic'),v=$('v'),msg=$('msg'),why=$('why'),phone=$('phone'),zoom=$('zoom'),how=$('how'),wa=$('wa'),add=$('add');
 const URL_='https://easylandx.github.io/see/';
 
 /* ---------- language: English / Spanish ---------- */
 const T={
  en:{light:'Light',flip:'Flip',adjust:'Adjust',freeze:'Freeze',unfreeze:'Unfreeze',tone0:'White',tone1:'Warm',tone2:'Cool',
-  bright:'Brightness',contrast:'Contrast',reset:'Reset',timer:'Timer',booth:'Booth',tapCancel:'tap to cancel',compare:'Compare',before:'Before',after:'After',share:'Share',close:'Close',turnOn:'Turn on camera',
+  bright:'Brightness',contrast:'Contrast',reset:'Reset',timer:'Timer',booth:'Booth',tapCancel:'tap to cancel',compare:'Compare',before:'Before',after:'After',share:'Share',close:'Close',turnOn:'Turn on camera',usePhoto:'Use a photo',changePhoto:'Photo',camera:'Camera',nocam:'No camera found on this device. You can use a photo instead.',
   need:'See needs your front camera. Tap the button and choose Allow. If nothing happens, allow the camera for this site in Settings.',
   installT:'Install See',gotIt:'Got it',zoomA:'Zoom',snapA:'Take a photo',waA:'Share on WhatsApp',addA:'Install See',
   wa:'Try See, the mirror on your phone: ',
   iosSteps:['Tap the <b>Share</b> button (square with an arrow). You may find it under <b>…</b>','Scroll down and tap <b>Add to Home Screen</b>','Tap <b>Add</b>'],
   steps:['Open your browser’s menu','Choose <b>Install app</b> or <b>Add to Home screen</b>','Confirm']},
  es:{light:'Luz',flip:'Voltear',adjust:'Ajustar',freeze:'Congelar',unfreeze:'Descongelar',tone0:'Blanca',tone1:'Cálida',tone2:'Fría',
-  bright:'Brillo',contrast:'Contraste',reset:'Restablecer',timer:'Timer',booth:'Cabina',tapCancel:'toca para cancelar',compare:'Comparar',before:'Antes',after:'Después',share:'Compartir',close:'Cerrar',turnOn:'Activar cámara',
+  bright:'Brillo',contrast:'Contraste',reset:'Restablecer',timer:'Timer',booth:'Cabina',tapCancel:'toca para cancelar',compare:'Comparar',before:'Antes',after:'Después',share:'Compartir',close:'Cerrar',turnOn:'Activar cámara',usePhoto:'Usar una foto',changePhoto:'Foto',camera:'Cámara',nocam:'No se ha encontrado ninguna cámara en este dispositivo. Puedes usar una foto.',
   need:'See necesita tu cámara frontal. Toca el botón y elige Permitir. Si no pasa nada, permite la cámara para este sitio en Ajustes.',
   installT:'Instalar See',gotIt:'Entendido',zoomA:'Zoom',snapA:'Hacer una foto',waA:'Compartir por WhatsApp',addA:'Instalar See',
   wa:'Prueba See, el espejo en tu móvil: ',
@@ -143,7 +146,7 @@ $('lang').onclick=()=>{lang=lang==='en'?'es':'en';try{localStorage.setItem('see-
 if(installed)wa.removeAttribute('target');
 
 /* ---------- camera ---------- */
-let stream=null,busy=false;
+let stream=null,busy=false,photoMode=false;
 function show(key){whyKey=key;why.textContent=L(key);msg.style.display='flex'}
 async function start(){
   if(busy)return;busy=true;
@@ -152,11 +155,11 @@ async function start(){
     stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:1920},height:{ideal:1080}}});
     v.srcObject=stream;await v.play();msg.style.display='none';whyKey=null;
     try{await navigator.wakeLock.request('screen')}catch(e){}
-  }catch(e){show('need')}
+  }catch(e){show(e&&e.name==='NotFoundError'?'nocam':'need')}
   busy=false;
 }
 $('go').onclick=start;
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)start()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!photoMode)start()});
 
 /* ---------- install: Android and desktop Chrome can prompt; iPhone only allows it by hand ---------- */
 let prompt_=null;
@@ -172,7 +175,7 @@ try{mirror=localStorage.getItem('see-flip')!=='1'}catch(e){}
 function applyView(){
   const mx=phone.clientWidth*(z-1)/2,my=phone.clientHeight*(z-1)/2;
   px=Math.max(-mx,Math.min(mx,px));py=Math.max(-my,Math.min(my,py));
-  v.style.transform='translate('+px+'px,'+py+'px) scale('+(mirror?-z:z)+','+z+')';
+  const t='translate('+px+'px,'+py+'px) scale('+(mirror?-z:z)+','+z+')';v.style.transform=t;pic.style.transform=t;
 }
 function setZoom(n){z=Math.min(4,Math.max(1,n));zoom.value=z;if(z===1){px=0;py=0}applyView()}
 zoom.oninput=()=>setZoom(+zoom.value);
@@ -184,7 +187,7 @@ applyView();
 const pts=new Map();let d0=0,z0=1,g=null;
 const dist=()=>{const [a,b]=[...pts.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
 phone.addEventListener('pointerdown',e=>{
-  if(e.target!==v)return;
+  if(e.target!==v&&e.target!==pic)return;
   pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pts.size===2){d0=dist();z0=z;g=null}
   else if(pts.size===1)g={x:e.clientX,y:e.clientY,px:px,py:py};
@@ -208,7 +211,7 @@ $('tone').onclick=()=>{tn=(tn+1)%3;$('tone').textContent=L('tone'+tn);$('light')
 
 /* ---------- brightness and contrast ---------- */
 let bri=1,con=1;
-function applyFilter(){v.style.filter=(bri===1&&con===1)?'':'brightness('+bri+') contrast('+con+')'}
+function applyFilter(){const f=(bri===1&&con===1)?'':'brightness('+bri+') contrast('+con+')';v.style.filter=f;pic.style.filter=f}
 $('br').oninput=e=>{bri=+e.target.value;applyFilter()};
 $('ct').oninput=e=>{con=+e.target.value;applyFilter()};
 $('rs').onclick=()=>{bri=con=1;$('br').value=1;$('ct').value=1;applyFilter()};
@@ -222,14 +225,15 @@ v.addEventListener('playing',()=>frozen(false));
 /* ---------- snapshot: saves exactly what you see, then opens the share sheet ---------- */
 function shoot(o){
   o=o||{};
-  if(!v.videoWidth)return null;
+  const el=photoMode?pic:v,sw0=photoMode?pic.naturalWidth:v.videoWidth,sh0=photoMode?pic.naturalHeight:v.videoHeight;
+  if(!sw0)return null;
   const cw=phone.clientWidth,ch=phone.clientHeight,s=o.booth?Math.min(3,Math.max(1,1100/cw)):Math.min(3,Math.max(1,1440/Math.max(cw,ch)));
   const c=document.createElement('canvas');c.width=Math.round(cw*s);c.height=Math.round(ch*s);
   const x=c.getContext('2d');
   x.scale(s,s);
   x.fillStyle='#000';x.fillRect(0,0,cw,ch);
-  const k=Math.max(cw/v.videoWidth,ch/v.videoHeight),dw=v.videoWidth*k,dh=v.videoHeight*k;
-  x.save();x.translate(cw/2+px,ch/2+py);x.scale(mirror?-z:z,z);x.drawImage(v,-dw/2,-dh/2,dw,dh);x.restore();
+  const k=Math.max(cw/sw0,ch/sh0),dw=sw0*k,dh=sh0*k;
+  x.save();x.translate(cw/2+px,ch/2+py);x.scale(mirror?-z:z,z);x.drawImage(el,-dw/2,-dh/2,dw,dh);x.restore();
   if(bri!==1||con!==1){ /* same maths as the CSS filter, done by hand because Safari canvases ignore filters */
     const im=x.getImageData(0,0,c.width,c.height),d=im.data;
     for(let i=0;i<d.length;i+=4)for(let j=0;j<3;j++){d[i+j]=Math.max(0,Math.min(255,(d[i+j]*bri-127.5)*con+127.5))}
@@ -319,7 +323,7 @@ function makeStrip(shots){
   return c;
 }
 async function booth(){
-  if(boothRun||!stream||!v.videoWidth)return;
+  if(boothRun||photoMode||!stream||!v.videoWidth)return;
   if(v.paused){v.play();frozen(false)}
   boothRun=true;boothCancel=false;phone.classList.add('booth');
   const shots=[],cd=$('cdn');
@@ -338,6 +342,31 @@ async function booth(){
 }
 $('bth').onclick=booth;
 phone.addEventListener('pointerdown',()=>{if(boothRun)boothCancel=true});
+
+/* ---------- use a photo instead of the camera (no camera, desktop, or just a photo to check) ---------- */
+let picURL=null,camMirror=true;
+function modeUI(){['fr','bth','tm'].forEach(i=>$(i).hidden=photoMode);$('chg').hidden=$('cam').hidden=!photoMode}
+function loadPhoto(f){
+  if(!f||!/^image\//.test(f.type))return;
+  const u=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{
+    if(picURL)URL.revokeObjectURL(picURL);picURL=u;pic.src=u;
+    if(!photoMode){camMirror=mirror;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}v.srcObject=null}
+    photoMode=true;if(before)$('cp').onclick();
+    mirror=false;$('flip').setAttribute('aria-pressed',true); /* a photo opens as it is, not mirrored */
+    v.hidden=true;pic.hidden=false;msg.style.display='none';whyKey=null;setZoom(1);modeUI();
+  };
+  im.onerror=()=>URL.revokeObjectURL(u);
+  im.src=u;
+}
+$('pick').onclick=$('chg').onclick=()=>$('file').click();
+$('file').onchange=e=>{loadPhoto(e.target.files[0]);e.target.value=''};
+$('cam').onclick=()=>{
+  photoMode=false;pic.hidden=true;v.hidden=false;if(before)$('cp').onclick();
+  mirror=camMirror;$('flip').setAttribute('aria-pressed',!mirror);applyView();modeUI();start();
+};
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();loadPhoto(e.dataTransfer&&e.dataTransfer.files[0])});
 
 /* ---------- clean view: controls fade after 4 s, any tap brings them back ---------- */
 let timer;
