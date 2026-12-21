@@ -79,6 +79,7 @@ button{font-weight:600;font-size:17px;font-family:inherit;border:0;border-radius
 @keyframes fl{0%{opacity:.9}100%{opacity:0}}
 #bar,#wa,#add,#snap,#lang{transition:opacity .4s,visibility .4s}
 .clean #bar,.clean #wa,.clean #add,.clean #snap,.clean #lang,.booth #bar,.booth #wa,.booth #add,.booth #snap,.booth #lang{opacity:0;visibility:hidden}
+#phone.bw{filter:grayscale(1)}
 [hidden]{display:none!important}
 </style></head><body>
 <div id="phone">
@@ -97,7 +98,7 @@ button{font-weight:600;font-size:17px;font-family:inherit;border:0;border-radius
 <button id="rs" data-i="reset"></button>
 </div>
 <input id="zoom" type="range" min="1" max="4" step="0.01" value="1" data-a="zoomA">
-<div id="btns"><button id="lt" aria-pressed="false" data-i="light"></button><button id="tone" hidden></button><button id="fr" aria-pressed="false"></button><button id="flip" aria-pressed="false" data-i="flip"></button><button id="adj" aria-pressed="false" data-i="adjust"></button><button id="tm" aria-pressed="false"></button><button id="cp" aria-pressed="false" data-i="compare"></button><button id="tw" aria-pressed="false"></button><button id="bth" data-i="booth"></button><button id="chg" hidden data-i="changePhoto"></button><button id="cam" hidden data-i="camera"></button></div></div>
+<div id="btns"><button id="lt" aria-pressed="false" data-i="light"></button><button id="tone" hidden></button><button id="fr" aria-pressed="false"></button><button id="flip" aria-pressed="false" data-i="flip"></button><button id="adj" aria-pressed="false" data-i="adjust"></button><button id="tm" aria-pressed="false"></button><button id="cp" aria-pressed="false" data-i="compare"></button><button id="tw" aria-pressed="false"></button><button id="bth" data-i="booth"></button><button id="bw" aria-pressed="false" data-i="bw"></button><button id="chg" hidden data-i="changePhoto"></button><button id="cam" hidden data-i="camera"></button></div></div>
 <div id="msg"><p id="why"></p><button id="go" data-i="turnOn"></button><button id="pick" data-i="usePhoto"></button></div>
 <button id="lang" aria-label="Language"></button>
 <button id="snap" data-a="snapA"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
@@ -115,14 +116,14 @@ const URL_='https://easylandx.github.io/see/';
 
 /* ---------- language: English / Spanish ---------- */
 const T={
- en:{light:'Light',twin0:'Twin face',twin1:'Twin: left',twin2:'Twin: right',twinHint:'Drag to centre your face',flip:'Flip',adjust:'Adjust',freeze:'Freeze',unfreeze:'Unfreeze',tone0:'White',tone1:'Warm',tone2:'Cool',
+ en:{light:'Light',bw:'B&W',twin0:'Twin face',twin1:'Twin: left',twin2:'Twin: right',twinHint:'Drag to centre your face',flip:'Flip',adjust:'Adjust',freeze:'Freeze',unfreeze:'Unfreeze',tone0:'White',tone1:'Warm',tone2:'Cool',
   bright:'Brightness',contrast:'Contrast',reset:'Reset',timer:'Timer',booth:'Booth',tapCancel:'tap to cancel',compare:'Compare',before:'Before',after:'After',share:'Share',close:'Close',turnOn:'Turn on camera',usePhoto:'Use a photo',changePhoto:'Photo',camera:'Camera',nocam:'No camera found on this device. You can use a photo instead.',
   need:'See needs your front camera. Tap the button and choose Allow. If nothing happens, allow the camera for this site in Settings.',
   installT:'Install See',gotIt:'Got it',zoomA:'Zoom',snapA:'Take a photo',waA:'Share on WhatsApp',addA:'Install See',
   wa:'Try See, the mirror on your phone: ',
   iosSteps:['Tap the <b>Share</b> button (square with an arrow). You may find it under <b>…</b>','Scroll down and tap <b>Add to Home Screen</b>','Tap <b>Add</b>'],
   steps:['Open your browser’s menu','Choose <b>Install app</b> or <b>Add to Home screen</b>','Confirm']},
- es:{light:'Luz',twin0:'Gemelos',twin1:'Gemelos: izq.',twin2:'Gemelos: dcha.',twinHint:'Arrastra para centrar tu cara',flip:'Voltear',adjust:'Ajustar',freeze:'Congelar',unfreeze:'Descongelar',tone0:'Blanca',tone1:'Cálida',tone2:'Fría',
+ es:{light:'Luz',bw:'B/N',twin0:'Gemelos',twin1:'Gemelos: izq.',twin2:'Gemelos: dcha.',twinHint:'Arrastra para centrar tu cara',flip:'Voltear',adjust:'Ajustar',freeze:'Congelar',unfreeze:'Descongelar',tone0:'Blanca',tone1:'Cálida',tone2:'Fría',
   bright:'Brillo',contrast:'Contraste',reset:'Restablecer',timer:'Timer',booth:'Cabina',tapCancel:'toca para cancelar',compare:'Comparar',before:'Antes',after:'Después',share:'Compartir',close:'Cerrar',turnOn:'Activar cámara',usePhoto:'Usar una foto',changePhoto:'Foto',camera:'Cámara',nocam:'No se ha encontrado ninguna cámara en este dispositivo. Puedes usar una foto.',
   need:'See necesita tu cámara frontal. Toca el botón y elige Permitir. Si no pasa nada, permite la cámara para este sitio en Ajustes.',
   installT:'Instalar See',gotIt:'Entendido',zoomA:'Zoom',snapA:'Hacer una foto',waA:'Compartir por WhatsApp',addA:'Instalar See',
@@ -228,6 +229,18 @@ $('ct').oninput=e=>{con=+e.target.value;applyFilter()};
 $('rs').onclick=()=>{bri=con=1;$('br').value=1;$('ct').value=1;applyFilter()};
 $('adj').onclick=()=>{const on=$('adjp').hidden;$('adjp').hidden=!on;$('adj').setAttribute('aria-pressed',on)};
 
+/* ---------- black and white: the whole app, and everything it saves ---------- */
+let bw=false;try{bw=localStorage.getItem('see-bw')==='1'}catch(e){}
+function applyBW(){phone.classList.toggle('bw',bw);$('bw').setAttribute('aria-pressed',bw)}
+$('bw').onclick=()=>{bw=!bw;try{localStorage.setItem('see-bw',bw?'1':'0')}catch(e){}applyBW()};
+applyBW();
+/* done by hand for the same reason as brightness: Safari canvases ignore filters */
+function toGray(c){
+  const x=c.getContext('2d'),im=x.getImageData(0,0,c.width,c.height),d=im.data;
+  for(let i=0;i<d.length;i+=4)d[i]=d[i+1]=d[i+2]=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];
+  x.putImageData(im,0,0);
+}
+
 /* ---------- freeze ---------- */
 function frozen(on){isFrozen=on;$('fr').setAttribute('aria-pressed',on);$('fr').textContent=L(on?'unfreeze':'freeze')}
 $('fr').onclick=()=>{if(!stream)return;if(v.paused){v.play();frozen(false)}else{v.pause();frozen(true)}};
@@ -296,6 +309,7 @@ function shoot(o){
       x.fillStyle='rgba(0,0,0,.55)';x.beginPath();x.roundRect?x.roundRect(rx,ry,r.width,r.height,12):x.rect(rx,ry,r.width,r.height);x.fill();
       x.fillStyle='#fff';x.fillText($(id).textContent,rx+11,ry+r.height*0.7)});
   }
+  if(bw&&!o.raw)toGray(c); /* raw: the Compare picture stays in colour, the screen filter handles it */
   return c;
 }
 let lastBlob=null;
@@ -336,7 +350,7 @@ let before=null,pos=.5;
 function setPos(p){pos=Math.min(.95,Math.max(.05,p));$('cmpimg').style.clipPath='inset(0 '+(100-pos*100)+'% 0 0)';$('cmph').style.left=pos*100+'%'}
 $('cp').onclick=()=>{
   if(before){before=null;$('cmp').hidden=true;$('cp').setAttribute('aria-pressed',false);return}
-  const c=shoot();if(!c)return;
+  const c=shoot({raw:true});if(!c)return;
   before=c;c.style.cssText='width:100%;height:100%;display:block';
   $('cmpimg').replaceChildren(c);setPos(.5);$('cmp').hidden=false;$('cp').setAttribute('aria-pressed',true);
 };
@@ -364,6 +378,7 @@ function makeStrip(shots){
   x.font='800 78px -apple-system,Helvetica,Arial,sans-serif';x.fillText('See',W/2,fy+95);
   x.globalAlpha=.6;x.font='600 26px -apple-system,Helvetica,Arial,sans-serif';
   x.fillText(new Date().toLocaleDateString(lang==='es'?'es-ES':'en-GB',{day:'numeric',month:'long',year:'numeric'}),W/2,fy+138);x.globalAlpha=1;
+  if(bw)toGray(c);
   return c;
 }
 async function booth(){
