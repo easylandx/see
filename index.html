@@ -137,6 +137,7 @@ const L=k=>T[lang][k];
 let whyKey=null,isFrozen=false,tn=0;const TM=[0,3,10];let ti=0;
 const installed=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
 const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const direct=installed||/Android/i.test(navigator.userAgent); /* these can open the WhatsApp app itself */
 function render(){
   document.documentElement.lang=lang;
   document.querySelectorAll('[data-i]').forEach(el=>el.textContent=L(el.dataset.i));
@@ -148,11 +149,11 @@ function render(){
   $('tw').textContent=L('twin'+twin);
   if(whyKey)why.textContent=L(whyKey);
   $('steps').innerHTML=(ios?L('iosSteps'):L('steps')).map(t=>'<li>'+t+'</li>').join('');
-  /* installed app: open WhatsApp itself; in Safari: WhatsApp's own link, which avoids the "Open in" alert */
-  wa.href=(installed?'whatsapp://send?text=':'https://wa.me/?text=')+encodeURIComponent(L('wa')+URL_);
+  /* installed app and Android: open WhatsApp itself; elsewhere WhatsApp's own link, which avoids Safari's "Open in" alert */
+  wa.href=(direct?'whatsapp://send?text=':'https://wa.me/?text=')+encodeURIComponent(L('wa')+URL_);
 }
 $('lang').onclick=()=>{lang=lang==='en'?'es':'en';try{localStorage.setItem('see-lang',lang)}catch(e){}render()};
-if(installed)wa.removeAttribute('target');
+if(direct)wa.removeAttribute('target');
 
 /* ---------- camera ---------- */
 let stream=null,busy=false,photoMode=false;
