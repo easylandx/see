@@ -44,6 +44,10 @@ button{font-weight:600;font-size:17px;font-family:inherit;border:0;border-radius
 #how h2{font-size:19px;margin-bottom:10px}
 #how ol{padding-left:22px;margin-bottom:18px}
 #how button{width:100%;background:#ffd200;color:#0a0a0c;border:2px solid #0a0a0c;cursor:pointer}
+#twin{position:absolute;inset:0;width:100%;height:100%;display:block}
+#seam{position:absolute;top:0;bottom:0;left:50%;margin-left:-1px;border-left:2px dashed #ffd200;opacity:.7;pointer-events:none;transition:opacity .4s}
+#th{left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;transition:opacity .4s}
+.clean #seam,.clean #th,.booth #seam,.booth #th{opacity:0}
 #light{position:absolute;inset:0;z-index:1;pointer-events:none;border:0 solid #fff;border-radius:inherit;transition:border-width .25s}
 #light.on{border-width:calc(env(safe-area-inset-top,0px) + 80px) 36px calc(env(safe-area-inset-bottom,0px) + 80px)}
 #bar{position:absolute;left:18px;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 108px);z-index:2;display:flex;flex-direction:column;gap:12px;align-items:center}
@@ -81,6 +85,9 @@ button{font-weight:600;font-size:17px;font-family:inherit;border:0;border-radius
 <video id="v" autoplay muted playsinline></video>
 <img id="pic" alt="" hidden draggable="false">
 <input id="file" type="file" accept="image/*" hidden>
+<canvas id="twin" hidden></canvas>
+<div id="seam" hidden></div>
+<span class="tag" id="th" data-i="twinHint" hidden></span>
 <div id="light"></div>
 <div id="cmp" hidden><div id="cmpimg"></div><span class="tag" id="cb" data-i="before"></span><span class="tag" id="ca" data-i="after"></span><div id="cmph"><i>↔</i></div></div>
 <div id="bar">
@@ -90,7 +97,7 @@ button{font-weight:600;font-size:17px;font-family:inherit;border:0;border-radius
 <button id="rs" data-i="reset"></button>
 </div>
 <input id="zoom" type="range" min="1" max="4" step="0.01" value="1" data-a="zoomA">
-<div id="btns"><button id="lt" aria-pressed="false" data-i="light"></button><button id="tone" hidden></button><button id="fr" aria-pressed="false"></button><button id="flip" aria-pressed="false" data-i="flip"></button><button id="adj" aria-pressed="false" data-i="adjust"></button><button id="tm" aria-pressed="false"></button><button id="cp" aria-pressed="false" data-i="compare"></button><button id="bth" data-i="booth"></button><button id="chg" hidden data-i="changePhoto"></button><button id="cam" hidden data-i="camera"></button></div></div>
+<div id="btns"><button id="lt" aria-pressed="false" data-i="light"></button><button id="tone" hidden></button><button id="fr" aria-pressed="false"></button><button id="flip" aria-pressed="false" data-i="flip"></button><button id="adj" aria-pressed="false" data-i="adjust"></button><button id="tm" aria-pressed="false"></button><button id="cp" aria-pressed="false" data-i="compare"></button><button id="tw" aria-pressed="false"></button><button id="bth" data-i="booth"></button><button id="chg" hidden data-i="changePhoto"></button><button id="cam" hidden data-i="camera"></button></div></div>
 <div id="msg"><p id="why"></p><button id="go" data-i="turnOn"></button><button id="pick" data-i="usePhoto"></button></div>
 <button id="lang" aria-label="Language"></button>
 <button id="snap" data-a="snapA"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
@@ -108,14 +115,14 @@ const URL_='https://easylandx.github.io/see/';
 
 /* ---------- language: English / Spanish ---------- */
 const T={
- en:{light:'Light',flip:'Flip',adjust:'Adjust',freeze:'Freeze',unfreeze:'Unfreeze',tone0:'White',tone1:'Warm',tone2:'Cool',
+ en:{light:'Light',twin0:'Twin face',twin1:'Twin: left',twin2:'Twin: right',twinHint:'Drag to centre your face',flip:'Flip',adjust:'Adjust',freeze:'Freeze',unfreeze:'Unfreeze',tone0:'White',tone1:'Warm',tone2:'Cool',
   bright:'Brightness',contrast:'Contrast',reset:'Reset',timer:'Timer',booth:'Booth',tapCancel:'tap to cancel',compare:'Compare',before:'Before',after:'After',share:'Share',close:'Close',turnOn:'Turn on camera',usePhoto:'Use a photo',changePhoto:'Photo',camera:'Camera',nocam:'No camera found on this device. You can use a photo instead.',
   need:'See needs your front camera. Tap the button and choose Allow. If nothing happens, allow the camera for this site in Settings.',
   installT:'Install See',gotIt:'Got it',zoomA:'Zoom',snapA:'Take a photo',waA:'Share on WhatsApp',addA:'Install See',
   wa:'Try See, the mirror on your phone: ',
   iosSteps:['Tap the <b>Share</b> button (square with an arrow). You may find it under <b>…</b>','Scroll down and tap <b>Add to Home Screen</b>','Tap <b>Add</b>'],
   steps:['Open your browser’s menu','Choose <b>Install app</b> or <b>Add to Home screen</b>','Confirm']},
- es:{light:'Luz',flip:'Voltear',adjust:'Ajustar',freeze:'Congelar',unfreeze:'Descongelar',tone0:'Blanca',tone1:'Cálida',tone2:'Fría',
+ es:{light:'Luz',twin0:'Gemelos',twin1:'Gemelos: izq.',twin2:'Gemelos: dcha.',twinHint:'Arrastra para centrar tu cara',flip:'Voltear',adjust:'Ajustar',freeze:'Congelar',unfreeze:'Descongelar',tone0:'Blanca',tone1:'Cálida',tone2:'Fría',
   bright:'Brillo',contrast:'Contraste',reset:'Restablecer',timer:'Timer',booth:'Cabina',tapCancel:'toca para cancelar',compare:'Comparar',before:'Antes',after:'Después',share:'Compartir',close:'Cerrar',turnOn:'Activar cámara',usePhoto:'Usar una foto',changePhoto:'Foto',camera:'Cámara',nocam:'No se ha encontrado ninguna cámara en este dispositivo. Puedes usar una foto.',
   need:'See necesita tu cámara frontal. Toca el botón y elige Permitir. Si no pasa nada, permite la cámara para este sitio en Ajustes.',
   installT:'Instalar See',gotIt:'Entendido',zoomA:'Zoom',snapA:'Hacer una foto',waA:'Compartir por WhatsApp',addA:'Instalar See',
@@ -137,6 +144,7 @@ function render(){
   $('tone').textContent=L('tone'+tn);
   $('tm').textContent=TM[ti]?TM[ti]+'s':L('timer');
   $('fr').textContent=L(isFrozen?'unfreeze':'freeze');
+  $('tw').textContent=L('twin'+twin);
   if(whyKey)why.textContent=L(whyKey);
   $('steps').innerHTML=(ios?L('iosSteps'):L('steps')).map(t=>'<li>'+t+'</li>').join('');
   /* installed app: open WhatsApp itself; in Safari: WhatsApp's own link, which avoids the "Open in" alert */
@@ -170,7 +178,7 @@ add.onclick=async()=>{if(prompt_){prompt_.prompt();prompt_=null}else how.style.d
 $('ok').onclick=()=>how.style.display='none';
 
 /* ---------- view: zoom, pan, flip ---------- */
-let z=1,px=0,py=0,mirror=true;
+let z=1,px=0,py=0,mirror=true,twin=0,tx=0; /* twin: 0 off, 1 left half, 2 right half */
 try{mirror=localStorage.getItem('see-flip')!=='1'}catch(e){}
 function applyView(){
   const mx=phone.clientWidth*(z-1)/2,my=phone.clientHeight*(z-1)/2;
@@ -187,20 +195,23 @@ applyView();
 const pts=new Map();let d0=0,z0=1,g=null;
 const dist=()=>{const [a,b]=[...pts.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
 phone.addEventListener('pointerdown',e=>{
-  if(e.target!==v&&e.target!==pic)return;
+  if(e.target!==v&&e.target!==pic&&e.target!==$('twin'))return;
   pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pts.size===2){d0=dist();z0=z;g=null}
-  else if(pts.size===1)g={x:e.clientX,y:e.clientY,px:px,py:py};
+  else if(pts.size===1)g={x:e.clientX,y:e.clientY,px:px,py:py,tx:tx};
 });
 addEventListener('pointermove',e=>{
   if(!pts.has(e.pointerId))return;
   pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pts.size===2&&d0)setZoom(z0*dist()/d0);
-  else if(pts.size===1&&g&&z>1){px=g.px+e.clientX-g.x;py=g.py+e.clientY-g.y;applyView()}
+  else if(pts.size===1&&g&&(twin||z>1)){
+    if(twin)tx=g.tx+e.clientX-g.x;else px=g.px+e.clientX-g.x;
+    py=g.py+e.clientY-g.y;applyView();
+  }
 });
 ['pointerup','pointercancel'].forEach(t=>addEventListener(t,e=>{
   pts.delete(e.pointerId);d0=0;
-  if(pts.size===1){const p=[...pts.values()][0];g={x:p.x,y:p.y,px:px,py:py}}else g=null;
+  if(pts.size===1){const p=[...pts.values()][0];g={x:p.x,y:p.y,px:px,py:py,tx:tx}}else g=null;
 }));
 addEventListener('resize',applyView);
 
@@ -211,7 +222,7 @@ $('tone').onclick=()=>{tn=(tn+1)%3;$('tone').textContent=L('tone'+tn);$('light')
 
 /* ---------- brightness and contrast ---------- */
 let bri=1,con=1;
-function applyFilter(){const f=(bri===1&&con===1)?'':'brightness('+bri+') contrast('+con+')';v.style.filter=f;pic.style.filter=f}
+function applyFilter(){const f=(bri===1&&con===1)?'':'brightness('+bri+') contrast('+con+')';v.style.filter=f;pic.style.filter=f;$('twin').style.filter=f}
 $('br').oninput=e=>{bri=+e.target.value;applyFilter()};
 $('ct').oninput=e=>{con=+e.target.value;applyFilter()};
 $('rs').onclick=()=>{bri=con=1;$('br').value=1;$('ct').value=1;applyFilter()};
@@ -222,18 +233,50 @@ function frozen(on){isFrozen=on;$('fr').setAttribute('aria-pressed',on);$('fr').
 $('fr').onclick=()=>{if(!stream)return;if(v.paused){v.play();frozen(false)}else{v.pause();frozen(true)}};
 v.addEventListener('playing',()=>frozen(false));
 
+/* ---------- twin face: one half of the picture, reflected onto the other ---------- */
+/* draws the picture as it looks on screen; in twin mode a little extra zoom leaves room to slide the face under the middle line */
+function drawView(x,cw,ch){
+  const el=photoMode?pic:v,sw=photoMode?pic.naturalWidth:v.videoWidth,sh=photoMode?pic.naturalHeight:v.videoHeight;
+  if(!sw)return;
+  const k=Math.max(cw/sw,ch/sh),dw=sw*k,dh=sh*k,zz=twin?Math.max(z,1.25):z;
+  let ox=px;
+  if(twin){const m=Math.max(0,(dw*zz-cw)/2);tx=Math.max(-m,Math.min(m,tx));ox=tx}
+  const one=()=>{x.save();x.translate(cw/2+ox,ch/2+py);x.scale(mirror?-zz:zz,zz);x.drawImage(el,-dw/2,-dh/2,dw,dh);x.restore()};
+  if(!twin){one();return}
+  for(const flipped of [false,true]){
+    x.save();
+    if(flipped){x.translate(cw,0);x.scale(-1,1)}
+    x.beginPath();x.rect(twin===1?0:cw/2-.5,0,cw/2+.5,ch);x.clip();
+    one();x.restore();
+  }
+}
+let twRaf=0;
+function twinLoop(){
+  const c=$('twin'),r=Math.min(2,devicePixelRatio||1),cw=phone.clientWidth,ch=phone.clientHeight,w=Math.round(cw*r),h=Math.round(ch*r);
+  if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+  const x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);x.fillStyle='#000';x.fillRect(0,0,cw,ch);
+  drawView(x,cw,ch);
+  twRaf=requestAnimationFrame(twinLoop);
+}
+$('tw').onclick=()=>{
+  const was=twin;twin=(twin+1)%3;
+  if(!was){tx=px;twinLoop()}
+  if(!twin){cancelAnimationFrame(twRaf);applyView()}
+  $('twin').hidden=$('seam').hidden=$('th').hidden=!twin;
+  $('tw').setAttribute('aria-pressed',twin>0);$('tw').textContent=L('twin'+twin);
+};
+
 /* ---------- snapshot: saves exactly what you see, then opens the share sheet ---------- */
 function shoot(o){
   o=o||{};
-  const el=photoMode?pic:v,sw0=photoMode?pic.naturalWidth:v.videoWidth,sh0=photoMode?pic.naturalHeight:v.videoHeight;
+  const sw0=photoMode?pic.naturalWidth:v.videoWidth;
   if(!sw0)return null;
   const cw=phone.clientWidth,ch=phone.clientHeight,s=o.booth?Math.min(3,Math.max(1,1100/cw)):Math.min(3,Math.max(1,1440/Math.max(cw,ch)));
   const c=document.createElement('canvas');c.width=Math.round(cw*s);c.height=Math.round(ch*s);
   const x=c.getContext('2d');
   x.scale(s,s);
   x.fillStyle='#000';x.fillRect(0,0,cw,ch);
-  const k=Math.max(cw/sw0,ch/sh0),dw=sw0*k,dh=sh0*k;
-  x.save();x.translate(cw/2+px,ch/2+py);x.scale(mirror?-z:z,z);x.drawImage(el,-dw/2,-dh/2,dw,dh);x.restore();
+  drawView(x,cw,ch);
   if(bri!==1||con!==1){ /* same maths as the CSS filter, done by hand because Safari canvases ignore filters */
     const im=x.getImageData(0,0,c.width,c.height),d=im.data;
     for(let i=0;i<d.length;i+=4)for(let j=0;j<3;j++){d[i+j]=Math.max(0,Math.min(255,(d[i+j]*bri-127.5)*con+127.5))}
@@ -354,7 +397,7 @@ function loadPhoto(f){
     if(!photoMode){camMirror=mirror;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}v.srcObject=null}
     photoMode=true;if(before)$('cp').onclick();
     mirror=false;$('flip').setAttribute('aria-pressed',true); /* a photo opens as it is, not mirrored */
-    v.hidden=true;pic.hidden=false;msg.style.display='none';whyKey=null;setZoom(1);modeUI();
+    v.hidden=true;pic.hidden=false;msg.style.display='none';whyKey=null;tx=0;setZoom(1);modeUI();
   };
   im.onerror=()=>URL.revokeObjectURL(u);
   im.src=u;
