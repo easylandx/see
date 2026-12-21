@@ -8,7 +8,22 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+<meta name="description" content="See: the mirror on your phone. Ring light, zoom, freeze, snapshot and more. Free, no app store.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="See">
+<meta property="og:title" content="See – the mirror on your phone">
+<meta property="og:description" content="Ring light, zoom, freeze, snapshot and more. Open it, add it to your home screen, done.">
+<meta property="og:url" content="https://easylandx.github.io/see/">
+<meta property="og:image" content="https://easylandx.github.io/see/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="See, the mirror on your phone">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="See – the mirror on your phone">
+<meta name="twitter:description" content="Ring light, zoom, freeze, snapshot and more.">
+<meta name="twitter:image" content="https://easylandx.github.io/see/og.png">
+<link rel="canonical" href="https://easylandx.github.io/see/">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{height:100%;overflow:hidden;background:#000;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
@@ -289,5 +304,5 @@ function wake(){phone.classList.remove('clean');clearTimeout(timer);timer=setTim
 render();
 wake();
 start();
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});
 </script></body></html>
