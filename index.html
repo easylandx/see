@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>See</title>
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="See">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:#000;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
+body{display:flex;align-items:center;justify-content:center}
+#phone{position:relative;width:100%;height:100%;overflow:hidden;background:#000}
+video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+#msg{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:40px 32px;text-align:center;color:#fff;font-size:17px;line-height:1.4}
+button{font:600 17px inherit;border:0;border-radius:30px;padding:14px 30px;background:#fff;color:#000}
+@media (min-width:600px) and (min-height:600px){#phone{width:393px;height:min(852px,calc(100% - 48px));border-radius:52px;border:10px solid #111;box-shadow:0 30px 80px #000a}}
+</style></head><body>
+<div id="phone">
+<video id="v" autoplay muted playsinline></video>
+<div id="msg"><p id="why"></p><button id="go">Turn on camera</button></div>
+</div>
+<script>
+const v=document.getElementById('v'),msg=document.getElementById('msg'),why=document.getElementById('why');
+let stream=null,busy=false;
+function show(text){why.textContent=text;msg.style.display='flex'}
+async function start(){
+  if(busy)return;busy=true;
+  try{
+    if(stream)stream.getTracks().forEach(t=>t.stop());
+    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:1920},height:{ideal:1080}}});
+    v.srcObject=stream;await v.play();msg.style.display='none';
+    try{await navigator.wakeLock.request('screen')}catch(e){}
+  }catch(e){show('See needs your front camera. Tap the button and choose Allow. If nothing happens, allow the camera for this site in Settings.')}
+  busy=false;
+}
+document.getElementById('go').onclick=start;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)start()});
+start();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
