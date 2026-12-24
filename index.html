@@ -34,13 +34,31 @@ video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
 #msg{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:40px 32px;text-align:center;color:#fff;font-size:17px;line-height:1.4;z-index:6;background:#000}
 button{font-weight:600;font-size:17px;font-family:inherit;border:0;border-radius:30px;padding:14px 30px;background:#ffd200;color:#0a0a0c}
 @media (min-width:600px) and (min-height:600px){#phone{width:393px;height:min(852px,calc(100% - 48px));border-radius:52px;border:10px solid #111;box-shadow:0 30px 80px #000a}}
-#wa{position:absolute;left:calc(50% - 23px);top:calc(env(safe-area-inset-top,0px) + 24px);z-index:3;display:flex;align-items:center;justify-content:center;width:46px;height:46px;padding:0;border-radius:50%;background:#ffd200;color:#0a0a0c;text-decoration:none;box-shadow:0 6px 20px #0006}
-#wa:active,#snap:active,#add:active,#lang:active{filter:brightness(.85)}
-#snap{position:absolute;left:calc(50% - 30px);bottom:calc(env(safe-area-inset-bottom,0px) + 32px);z-index:2;width:60px;height:60px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#ffd200;color:#0a0a0c;box-shadow:0 6px 20px #0006;cursor:pointer}
-#add,#lang{position:absolute;top:calc(env(safe-area-inset-top,0px) + 24px);z-index:3;width:46px;height:46px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#ffd200;color:#0a0a0c;box-shadow:0 4px 14px #0006;cursor:pointer}
-#add{right:22px}
-#lang{left:22px;overflow:hidden}
-#lang svg{width:100%;height:100%;display:block}
+#top{position:absolute;left:22px;right:22px;top:calc(env(safe-area-inset-top,0px) + 24px);z-index:3;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+#tl,#tr{display:flex;gap:10px}
+#tl{flex-direction:column;align-items:center;gap:8px}
+#top button,#top a{pointer-events:auto}
+.rnd{flex:none;width:52px;height:52px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#ffd200;color:#0a0a0c;text-decoration:none;box-shadow:0 4px 14px #0006;cursor:pointer}
+.rnd:active{filter:brightness(.85)}
+.rnd[aria-pressed="true"]{background:#0a0a0c;color:#ffd200;box-shadow:0 0 0 2px #ffd200,0 4px 14px #0006}
+#lang svg{width:30px;height:30px;border-radius:50%;box-shadow:0 0 0 1px #0003}
+#tone{padding:6px 12px;font-size:13px;cursor:pointer}
+#dock{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);z-index:2;display:grid;grid-template-columns:repeat(3,76px);justify-content:center;column-gap:28px;align-items:end;pointer-events:none}
+#dock button{pointer-events:auto}
+.slot{display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff;font-size:12px;font-weight:600;text-shadow:0 1px 4px #000}
+#snap{grid-column:2;grid-row:1;justify-self:center;width:72px;height:72px;margin-bottom:8px;box-shadow:0 0 0 4px #fff8,0 6px 20px #0006}
+#frs{grid-column:1;grid-row:1}
+#mos{grid-column:3;grid-row:1}
+#fr .i2,#fr[aria-pressed="true"] .i1{display:none}
+#fr[aria-pressed="true"] .i2{display:block}
+#sheet{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:6;max-height:80%;overflow:auto;padding:16px;border-radius:26px;background:#000c;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff}
+#sheet h3{font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.65;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.grid button{padding:12px 8px;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.grid button[aria-pressed="true"]{background:#0a0a0c;color:#ffd200;box-shadow:0 0 0 2px #ffd200}
+#done{width:100%;padding:11px;background:#fff;cursor:pointer}
+#chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+#chips button{padding:7px 13px;font-size:13px;background:#000b;color:#ffd200;box-shadow:0 0 0 2px #ffd200;cursor:pointer}
 #how{position:absolute;left:18px;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);z-index:7;display:none;padding:24px;border-radius:24px;background:#fff;color:#000;font-size:16px;line-height:1.5}
 #how h2{font-size:19px;margin-bottom:10px}
 #how ol{padding-left:22px;margin-bottom:18px}
@@ -51,11 +69,8 @@ button{font-weight:600;font-size:17px;font-family:inherit;border:0;border-radius
 .clean #seam,.clean #th,.booth #seam,.booth #th{opacity:0}
 #light{position:absolute;inset:0;z-index:1;pointer-events:none;border:0 solid #fff;border-radius:inherit;transition:border-width .25s}
 #light.on{border-width:calc(env(safe-area-inset-top,0px) + 80px) 36px calc(env(safe-area-inset-bottom,0px) + 80px)}
-#bar{position:absolute;left:18px;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 108px);z-index:2;display:flex;flex-direction:column;gap:12px;align-items:center}
-#zoom{width:100%;max-width:280px;height:32px;accent-color:#ffd200;filter:drop-shadow(0 1px 3px #000a)}
-#btns{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-#btns button{padding:9px 13px;font-size:14px;box-shadow:0 4px 14px #0006;cursor:pointer}
-#btns button[aria-pressed="true"]{background:#0a0a0c;color:#ffd200;box-shadow:0 0 0 2px #ffd200,0 4px 14px #0006}
+#bar{position:absolute;left:18px;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 134px);z-index:2;display:flex;flex-direction:column;gap:12px;align-items:center}
+#zoom{accent-color:#ffd200}
 #adjp{width:100%;max-width:300px;display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:20px;background:#000a;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font-size:14px}
 #adjp label{display:flex;align-items:center;gap:10px}
 #adjp label span{width:84px}
@@ -66,8 +81,8 @@ button{font-weight:600;font-size:17px;font-family:inherit;border:0;border-radius
 #cmph{position:absolute;top:0;bottom:0;left:50%;width:44px;margin-left:-22px;pointer-events:auto;touch-action:none;cursor:ew-resize}
 #cmph::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:#ffd200;box-shadow:0 0 8px #0008}
 #cmph i{position:absolute;left:50%;top:40%;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;background:#ffd200;box-shadow:0 3px 10px #0007;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:18px;color:#000}
-.tag{position:absolute;top:calc(env(safe-area-inset-top,0px) + 84px);padding:4px 11px;border-radius:12px;background:#0008;color:#fff;font-size:13px;font-weight:600}
-#bh{left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 116px);white-space:nowrap;pointer-events:none;z-index:2;font-size:16px}
+.tag{position:absolute;top:calc(env(safe-area-inset-top,0px) + 132px);padding:4px 11px;border-radius:12px;background:#0008;color:#fff;font-size:13px;font-weight:600}
+#bh{left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 166px);white-space:nowrap;pointer-events:none;z-index:2;font-size:16px}
 .booth #bh{opacity:0}
 #cb{left:14px}#ca{right:14px}
 #cdn{position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;flex-direction:column;line-height:1;font-size:170px;font-weight:700;color:#fff;text-shadow:0 4px 30px #000a;pointer-events:none}
@@ -80,8 +95,8 @@ button{font-weight:600;font-size:17px;font-family:inherit;border:0;border-radius
 #flash{position:absolute;inset:0;z-index:5;background:#fff;opacity:0;pointer-events:none}
 #flash.go{animation:fl .35s ease-out}
 @keyframes fl{0%{opacity:.9}100%{opacity:0}}
-#bar,#wa,#add,#snap,#lang{transition:opacity .4s,visibility .4s}
-.clean #bar,.clean #wa,.clean #add,.clean #snap,.clean #lang,.booth #bar,.booth #wa,.booth #add,.booth #snap,.booth #lang{opacity:0;visibility:hidden}
+#bar,#top,#dock{transition:opacity .4s,visibility .4s}
+.clean #bar,.clean #top,.clean #dock,.booth #bar,.booth #top,.booth #dock,.booth #sheet{opacity:0;visibility:hidden}
 #phone.bw{filter:grayscale(1)}
 [hidden]{display:none!important}
 </style><!-- Google tag (gtag.js) -->
@@ -105,17 +120,27 @@ gtag('config','G-C32H6BV2R3');
 <div id="cmp" hidden><div id="cmpimg"></div><span class="tag" id="cb" data-i="before"></span><span class="tag" id="ca" data-i="after"></span><div id="cmph"><i>↔</i></div></div>
 <div id="bar">
 <div id="adjp" hidden>
+<label><span>Zoom</span><input id="zoom" type="range" min="1" max="4" step="0.01" value="1" data-a="zoomA"></label>
 <label><span data-i="bright"></span><input id="br" type="range" min="0.6" max="1.8" step="0.01" value="1"></label>
 <label><span data-i="contrast"></span><input id="ct" type="range" min="0.7" max="1.6" step="0.01" value="1"></label>
 <button id="rs" data-i="reset"></button>
 </div>
-<input id="zoom" type="range" min="1" max="4" step="0.01" value="1" data-a="zoomA">
-<div id="btns"><button id="lt" aria-pressed="false" data-i="light"></button><button id="tone" hidden></button><button id="fr" aria-pressed="false"></button><button id="flip" aria-pressed="false" data-i="flip"></button><button id="adj" aria-pressed="false" data-i="adjust"></button><button id="tm" aria-pressed="false"></button><button id="cp" aria-pressed="false" data-i="compare"></button><button id="bk" aria-pressed="false"></button><button id="tw" aria-pressed="false"></button><button id="bth" data-i="booth"></button><button id="bw" aria-pressed="false" data-i="bw"></button><button id="chg" hidden data-i="changePhoto"></button><button id="cam" hidden data-i="camera"></button></div></div>
+<div id="chips"></div></div>
+<div id="top">
+<div id="tl"><button id="lt" class="rnd" aria-pressed="false" data-a="light"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></button><button id="tone" hidden></button></div>
+<div id="tr"><a id="wa" class="rnd" data-a="waA" target="_blank" rel="noopener"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg></a><button id="lang" class="rnd"></button></div>
+</div>
+<div id="dock">
+<div class="slot" id="frs"><button id="fr" class="rnd" aria-pressed="false"><svg class="i1" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg><svg class="i2" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg></button><span id="frt"></span></div>
+<button id="snap" class="rnd" data-a="snapA"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+<div class="slot" id="mos"><button id="more" class="rnd" aria-expanded="false" data-a="more"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg></button><span data-i="more"></span></div>
+</div>
+<div id="sheet" hidden>
+<h3 data-i="fun"></h3><div class="grid"><button id="bk" aria-pressed="false"></button><button id="tw" aria-pressed="false"></button><button id="bth" data-i="booth"></button><button id="bw" aria-pressed="false" data-i="bw"></button></div>
+<h3 data-i="tools"></h3><div class="grid"><button id="tm" aria-pressed="false"></button><button id="cp" aria-pressed="false" data-i="compare"></button><button id="adj" aria-pressed="false" data-i="adjust"></button><button id="flip" aria-pressed="false" data-i="flip"></button><button id="chg" hidden data-i="changePhoto"></button><button id="cam" hidden data-i="camera"></button><button id="add" data-a="addA"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span data-i="installT"></span></button></div>
+<button id="done" data-i="close"></button>
+</div>
 <div id="msg"><p id="why"></p><button id="go" data-i="turnOn"></button><button id="pick" data-i="usePhoto"></button></div>
-<button id="lang" aria-label="Español / English"></button>
-<button id="snap" data-a="snapA"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
-<a id="wa" data-a="waA" target="_blank" rel="noopener"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg></a>
-<button id="add" data-a="addA"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></button>
 <div id="cdn" hidden></div>
 <div id="prev" hidden><img id="pimg" alt=""><div><button id="psh" data-i="share"></button><button id="pcl" data-i="close"></button></div></div>
 <div id="flash"></div>
@@ -128,14 +153,14 @@ const URL_='https://easylandx.github.io/see/';
 
 /* ---------- language: English / Spanish ---------- */
 const T={
- en:{light:'Light',back0:'Back view',backN:'Back: {n} s',backWait:'Turn around… {n}',backLive:'{n} s behind · tap Freeze to keep it',bw:'B&W',twin0:'Twin face',twin1:'Twin: left',twin2:'Twin: right',twinHint:'Drag to centre your face',flip:'Flip',adjust:'Adjust',freeze:'Freeze',unfreeze:'Unfreeze',tone0:'White',tone1:'Warm',tone2:'Cool',
+ en:{light:'Light',more:'More',fun:'Fun',tools:'Tools',langA:'Cambiar a español',back0:'Back view',backN:'Back: {n} s',backWait:'Turn around… {n}',backLive:'{n} s behind · tap Freeze to keep it',bw:'B&W',twin0:'Twin face',twin1:'Twin: left',twin2:'Twin: right',twinHint:'Drag to centre your face',flip:'Flip',adjust:'Adjust',freeze:'Freeze',unfreeze:'Unfreeze',tone0:'White',tone1:'Warm',tone2:'Cool',
   bright:'Brightness',contrast:'Contrast',reset:'Reset',timer:'Timer',booth:'Booth',tapCancel:'tap to cancel',compare:'Compare',before:'Before',after:'After',share:'Share',close:'Close',turnOn:'Turn on camera',usePhoto:'Use a photo',changePhoto:'Photo',camera:'Camera',nocam:'No camera found on this device. You can use a photo instead.',
   need:'See needs your front camera. Tap the button and choose Allow. If nothing happens, allow the camera for this site in Settings.',
   installT:'Install See',gotIt:'Got it',zoomA:'Zoom',snapA:'Take a photo',waA:'Share on WhatsApp',addA:'Install See',
   wa:'Try See, the mirror on your phone: ',
   iosSteps:['Tap the <b>Share</b> button (square with an arrow). You may find it under <b>…</b>','Scroll down and tap <b>Add to Home Screen</b>','Tap <b>Add</b>'],
   steps:['Open your browser’s menu','Choose <b>Install app</b> or <b>Add to Home screen</b>','Confirm']},
- es:{light:'Luz',back0:'Ver detrás',backN:'Detrás: {n} s',backWait:'Date la vuelta… {n}',backLive:'{n} s de retraso · Congela para verlo',bw:'B/N',twin0:'Gemelos',twin1:'Gemelos: izq.',twin2:'Gemelos: dcha.',twinHint:'Arrastra para centrar tu cara',flip:'Voltear',adjust:'Ajustar',freeze:'Congelar',unfreeze:'Descongelar',tone0:'Blanca',tone1:'Cálida',tone2:'Fría',
+ es:{light:'Luz',more:'Más',fun:'Diversión',tools:'Herramientas',langA:'Switch to English',back0:'Ver detrás',backN:'Detrás: {n} s',backWait:'Date la vuelta… {n}',backLive:'{n} s de retraso · Congela para verlo',bw:'B/N',twin0:'Gemelos',twin1:'Gemelos: izq.',twin2:'Gemelos: dcha.',twinHint:'Arrastra para centrar tu cara',flip:'Voltear',adjust:'Ajustar',freeze:'Congelar',unfreeze:'Descongelar',tone0:'Blanca',tone1:'Cálida',tone2:'Fría',
   bright:'Brillo',contrast:'Contraste',reset:'Restablecer',timer:'Timer',booth:'Cabina',tapCancel:'toca para cancelar',compare:'Comparar',before:'Antes',after:'Después',share:'Compartir',close:'Cerrar',turnOn:'Activar cámara',usePhoto:'Usar una foto',changePhoto:'Foto',camera:'Cámara',nocam:'No se ha encontrado ninguna cámara en este dispositivo. Puedes usar una foto.',
   need:'See necesita tu cámara frontal. Toca el botón y elige Permitir. Si no pasa nada, permite la cámara para este sitio en Ajustes.',
   installT:'Instalar See',gotIt:'Entendido',zoomA:'Zoom',snapA:'Hacer una foto',waA:'Compartir por WhatsApp',addA:'Instalar See',
@@ -150,19 +175,33 @@ let whyKey=null,isFrozen=false,tn=0;const TM=[0,3,10];let ti=0;
 const installed=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
 const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const onPhone=ios||/Android/i.test(navigator.userAgent); /* phones open the WhatsApp app, computers open WhatsApp Web */
+/* the flag shows the language you switch to */
+const FLAG={
+ es:'<svg viewBox="7 0 16 16" aria-hidden="true"><path fill="#aa151b" d="M0 0h30v16H0z"/><path fill="#f1bf00" d="M0 4h30v8H0z"/></svg>',
+ en:'<svg viewBox="15 0 30 30" aria-hidden="true"><path fill="#012169" d="M0 0h60v30H0z"/><path stroke="#fff" stroke-width="6" d="M15 0l30 30M45 0L15 30"/><path stroke="#c8102e" stroke-width="2.5" d="M15 0l30 30M45 0L15 30"/><path stroke="#fff" stroke-width="10" d="M30 0v30M0 15h60"/><path stroke="#c8102e" stroke-width="6" d="M30 0v30M0 15h60"/></svg>'
+};
+/* a tag for each mode that is on; tap it to turn that mode off */
+function chips(){
+  const list=[];
+  if(back)list.push([$('bk').textContent,()=>setBack(0)]);
+  if(twin)list.push([L('twin'+twin),()=>{twin=2;$('tw').onclick()}]);
+  if(ti)list.push([L('timer')+': '+TM[ti]+' s',()=>{ti=0;$('tm').setAttribute('aria-pressed',false);render()}]);
+  $('chips').replaceChildren(...list.map(([t,off])=>{const b=document.createElement('button');b.textContent=t+'  ✕';b.onclick=off;return b}));
+}
 function render(){
   document.documentElement.lang=lang;
   document.querySelectorAll('[data-i]').forEach(el=>el.textContent=L(el.dataset.i));
   document.querySelectorAll('[data-a]').forEach(el=>el.setAttribute('aria-label',L(el.dataset.a)));
-  $('lang').innerHTML=lang==='en'?'<svg viewBox="0 0 30 30" aria-hidden="true"><path fill="#aa151b" d="M0 0h30v30H0z"/><path fill="#f1bf00" d="M0 7.5h30v15H0z"/></svg>':'<svg viewBox="0 0 30 30" aria-hidden="true"><path fill="#012169" d="M0 0h30v30H0z"/><path stroke="#fff" stroke-width="6" d="M0 0l30 30M30 0L0 30"/><path stroke="#c8102e" stroke-width="2" d="M0 0l30 30M30 0L0 30"/><path stroke="#fff" stroke-width="10" d="M15 0v30M0 15h30"/><path stroke="#c8102e" stroke-width="6" d="M15 0v30M0 15h30"/></svg>';
+  $('lang').innerHTML=FLAG[lang==='en'?'es':'en'];$('lang').setAttribute('aria-label',L('langA'));
   $('tone').textContent=L('tone'+tn);
   $('tm').textContent=TM[ti]?TM[ti]+'s':L('timer');
-  $('fr').textContent=L(isFrozen?'unfreeze':'freeze');
+  freezeText();
   $('tw').textContent=L('twin'+twin);
   $('bk').textContent=BK[back]?L('backN').replace('{n}',BK[back]):L('back0');
   if(whyKey)why.textContent=L(whyKey);
   $('steps').innerHTML=(ios?L('iosSteps'):L('steps')).map(t=>'<li>'+t+'</li>').join('');
   /* no wa.me: it stops on a "Continue to chat" page first */
+  chips();
   wa.href=(onPhone?'whatsapp://send?text=':'https://web.whatsapp.com/send?text=')+encodeURIComponent(L('wa')+URL_);
 }
 $('lang').onclick=()=>{lang=lang==='en'?'es':'en';try{localStorage.setItem('see-lang',lang)}catch(e){}render()};
@@ -257,7 +296,8 @@ function toGray(c){
 }
 
 /* ---------- freeze ---------- */
-function frozen(on){isFrozen=on;$('fr').setAttribute('aria-pressed',on);$('fr').textContent=L(on?'unfreeze':'freeze')}
+function freezeText(){const t=L(isFrozen?'unfreeze':'freeze');$('frt').textContent=t;$('fr').setAttribute('aria-label',t)}
+function frozen(on){isFrozen=on;$('fr').setAttribute('aria-pressed',on);freezeText()}
 $('fr').onclick=()=>{if(!stream)return;if(v.paused){v.play();frozen(false)}else{v.pause();frozen(true)}};
 v.addEventListener('playing',()=>frozen(false));
 
@@ -327,7 +367,7 @@ $('tw').onclick=()=>{
   if(!was)tx=px;
   liveView();
   $('seam').hidden=$('th').hidden=!twin;
-  $('tw').setAttribute('aria-pressed',twin>0);$('tw').textContent=L('twin'+twin);
+  $('tw').setAttribute('aria-pressed',twin>0);render();
 };
 
 /* ---------- snapshot: saves exactly what you see, then opens the share sheet ---------- */
@@ -455,7 +495,7 @@ phone.addEventListener('pointerdown',()=>{if(boothRun)boothCancel=true});
 
 /* ---------- use a photo instead of the camera (no camera, desktop, or just a photo to check) ---------- */
 let picURL=null,camMirror=true;
-function modeUI(){['fr','bth','tm','bk'].forEach(i=>$(i).hidden=photoMode);$('chg').hidden=$('cam').hidden=!photoMode}
+function modeUI(){['frs','bth','tm','bk'].forEach(i=>$(i).hidden=photoMode);$('chg').hidden=$('cam').hidden=!photoMode}
 function loadPhoto(f){
   if(!f||!/^image\//.test(f.type))return;
   const u=URL.createObjectURL(f),im=new Image();
@@ -480,8 +520,15 @@ addEventListener('drop',e=>{e.preventDefault();loadPhoto(e.dataTransfer&&e.dataT
 
 /* ---------- clean view: controls fade after 4 s, any tap brings them back ---------- */
 let timer;
-function wake(){phone.classList.remove('clean');clearTimeout(timer);timer=setTimeout(()=>{if(msg.style.display!=='flex'&&how.style.display!=='block')phone.classList.add('clean');else wake()},4000)}
+function wake(){phone.classList.remove('clean');clearTimeout(timer);timer=setTimeout(()=>{if(msg.style.display!=='flex'&&how.style.display!=='block'&&$('sheet').hidden)phone.classList.add('clean');else wake()},4000)}
 ['pointerdown','pointerup','input','keydown'].forEach(t=>addEventListener(t,wake));
+
+/* ---------- the More menu ---------- */
+function menu(open){$('sheet').hidden=!open;$('more').setAttribute('aria-expanded',open);if(open)$('adjp').hidden=true,$('adj').setAttribute('aria-pressed',false);wake()}
+$('more').onclick=()=>menu($('sheet').hidden);
+$('done').onclick=()=>menu(false);
+['bth','cp','adj','add','chg','cam'].forEach(i=>$(i).addEventListener('click',()=>menu(false)));
+phone.addEventListener('pointerdown',e=>{if(e.target===v||e.target===pic||e.target===$('twin'))menu(false)});
 
 render();
 wake();
